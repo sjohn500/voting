@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'johnserahnaomi@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidRole(role) {
+      return role in ['male_musician', 'female_musician', 'drummer', 'bass_guitarist'];
+    }
+
+    function isValidImageKey(key) {
+      return key is string
+        && key.size() >= 1
+        && key.size() <= 500
+        && (key.matches('^portrait:[a-zA-Z0-9_\\-]+$') || key.matches('^https://.*'));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidNominee(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'role', 'instrument', 'bio', 'imageKey', 'votes', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'role', 'instrument', 'bio', 'imageKey', 'votes', 'isActive', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role is string && isValidRole(data.role)
+        && data.instrument is string && data.instrument.size() >= 1 && data.instrument.size() <= 80
+        && data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 400
+        && isValidImageKey(data.imageKey)
+        && data.votes is int && data.votes >= 0 && data.votes <= 10000000
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortrait(data) {
+      return data.keys().hasAll(['nomineeId', 'ownerId', 'imageData', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['nomineeId', 'ownerId', 'imageData', 'isActive', 'updatedAt'])
+        && data.nomineeId is string && data.nomineeId.size() >= 1 && data.nomineeId.size() <= 64 && data.nomineeId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.imageData is string && data.imageData.size() >= 30 && data.imageData.size() <= 90000
+        && data.imageData.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        && data.isActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Nominees: Registered contestants & live vote counts
+    match /nominees/{nomineeId} {
+      allow get: if isValidId(nomineeId) && (resource == null || existing().isActive == true);
+      allow list: if existing().isActive == true;
+
+      // Only signed-in verified contestants can register themselves (starting at 0 votes)
+      allow create: if isVerifiedUser()
+        && isValidId(nomineeId)
+        && isValidNominee(incoming())
+        && incoming().id == nomineeId
+        && incoming().ownerId == request.auth.uid
+        && incoming().votes == 0
+        && incoming().isActive == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(nomineeId)
+        && isValidNominee(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Public visitor +1 vote (no login required, strictly +1 on active contestants)
+          (
+            existing().isActive == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['votes', 'updatedAt'])
+            && incoming().votes == existing().votes + 1
+          )
+          ||
+          // Action 2: Contestant updating their own profile (cannot modify votes)
+          (
+            isVerifiedUser()
+            && existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'instrument', 'bio', 'imageKey', 'isActive', 'updatedAt'])
+          )
+          ||
+          // Action 3: Admin management update
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'instrument', 'bio', 'imageKey', 'votes', 'isActive', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(nomineeId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Uploaded 3:4 Contestant Portraits (isolated from frequent vote writes)
+    match /nomineePortraits/{nomineeId} {
+      allow get: if isValidId(nomineeId) && (resource == null || existing().isActive == true);
+      allow list: if existing().isActive == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(nomineeId)
+        && isValidPortrait(incoming())
+        && incoming().nomineeId == nomineeId
+        && incoming().ownerId == request.auth.uid
+        && incoming().isActive == true
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(nomineeId)
+        && isValidPortrait(incoming())
+        && incoming().nomineeId == existing().nomineeId
+        && incoming().ownerId == existing().ownerId
+        && existing().ownerId == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(nomineeId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

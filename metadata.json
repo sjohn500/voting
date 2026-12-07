@@ -1,0 +1,6 @@
+{
+  "name": "Cadence Honours",
+  "description": "Real-time music awards portrait gallery and live leaderboard across Male Musician, Female Musician, Drummer, and Bass Guitarist categories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

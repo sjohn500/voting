@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "Nominee": {
+      "title": "Nominee",
+      "description": "A registered music award contestant featured in the portrait gallery and real-time leaderboard.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique contestant identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated contestant account UID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display or stage name of the contestant."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["male_musician", "female_musician", "drummer", "bass_guitarist"],
+          "description": "Award category role."
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Primary instrument or vocal discipline."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Short artist biography."
+        },
+        "imageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Either 'portrait:<id>' referencing /nomineePortraits or an https:// image URL."
+        },
+        "votes": {
+          "type": "integer",
+          "description": "Current real-time vote tally."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the contestant is active on the public ballot."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "name", "role", "instrument", "bio", "imageKey", "votes", "isActive", "createdAt", "updatedAt"]
+    },
+    "NomineePortrait": {
+      "title": "NomineePortrait",
+      "description": "Consistent 3:4 cropped contestant portrait stored separately from vote counts.",
+      "type": "object",
+      "properties": {
+        "nomineeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Corresponding contestant document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated contestant account UID."
+        },
+        "imageData": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90000,
+          "description": "Compressed 3:4 JPEG/WebP/PNG portrait data URL."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the portrait is publicly active."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["nomineeId", "ownerId", "imageData", "isActive", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/nominees/{nomineeId}": {
+      "schema": { "$ref": "#/entities/Nominee" },
+      "description": "Registered music award contestants and live vote counts."
+    },
+    "/nomineePortraits/{nomineeId}": {
+      "schema": { "$ref": "#/entities/NomineePortrait" },
+      "description": "Uploaded contestant portrait images stored separately to keep vote writes compact."
+    }
+  }
+}
