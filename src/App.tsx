@@ -13,11 +13,13 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowDownRight,
+  Award,
   Compass,
   Disc3,
   Drum,
   Guitar,
   Mic2,
+  ShieldCheck,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
@@ -65,24 +67,6 @@ function readLocalRoleVotes(): Partial<Record<AwardRole, string>> {
   }
 }
 
-function CurvedGoldUnderline() {
-  return (
-    <svg
-      viewBox="0 0 180 12"
-      className="w-36 h-3 mt-1 text-[#F59E0B]"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 9C48 2 118 2 178 8"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [nominees, setNominees] = useState<Nominee[]>([]);
@@ -100,6 +84,8 @@ export default function App() {
   const [isQuickGuideOpen, setIsQuickGuideOpen] = useState(false);
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [trophyImgFailed, setTrophyImgFailed] = useState(false);
 
   const isAdmin =
     Boolean(user?.emailVerified) && user?.email === ADMIN_EMAIL;
@@ -316,44 +302,44 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0E2E] bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.10),transparent_50%)] text-[#F8FAFC] flex flex-col">
+    <div className="min-h-screen bg-[#070914] text-[#F8FAFC] flex flex-col">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="border-b border-[#252D6B] bg-[#0A0E2E]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070914]/90 backdrop-blur-md">
         <div className="max-w-[1280px] mx-auto px-6 py-4 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="font-display text-xl font-extrabold tracking-tight text-[#F8FAFC] whitespace-nowrap shrink-0"
+            className="font-display text-xl font-semibold tracking-tight text-[#F8FAFC] whitespace-nowrap shrink-0"
           >
             Worshipers Impact
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#CBD5E1]"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#CBD5E1]"
           >
             <a
+              href="#categories"
+              className="hover:text-[#F8FAFC] transition-colors whitespace-nowrap shrink-0"
+            >
+              Categories
+            </a>
+            <a
               href="#nominees"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#F8FAFC] transition-colors whitespace-nowrap shrink-0"
             >
               Contestants
             </a>
             <a
               href="#leaderboard"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#F8FAFC] transition-colors whitespace-nowrap shrink-0"
             >
               Leaderboard
             </a>
             <a
-              href="#categories"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Categories
-            </a>
-            <a
               href="#rules"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#F8FAFC] transition-colors whitespace-nowrap shrink-0"
             >
-              How It Works
+              Protocol
             </a>
           </nav>
 
@@ -361,7 +347,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleContestantAccountAction}
-              className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#2563EB] text-white hover:bg-[#3B82F6] shadow-md shadow-[#2563EB]/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5"
+              className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#0D1226] border border-[#E5B85C]/50 text-[#F8FAFC] hover:bg-[#E5B85C] hover:text-[#070914] transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5"
             >
               <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{user ? 'Contestant Account' : 'Contestant Login'}</span>
@@ -370,406 +356,479 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-10 space-y-14">
-        {/* Hero Split */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between bg-[#13194D]/85 border border-[#252D6B] rounded-2xl p-8 shadow-xl shadow-black/20">
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-[#FBBF24]">
-                Live Concert & Award Night · Instant Fan Voting
-              </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-4 leading-[1.06] [text-wrap:balance] max-w-2xl">
-                Worshipers Impact Concert and Award Night
-              </h1>
-              <p className="text-base text-[#CBD5E1] mt-5 leading-relaxed max-w-xl">
-                {displayNominees.length > 0
-                  ? 'No voter login needed. Tap the Vote button right on any contestant’s portrait to boost their score and watch the leaderboard shift across every active screen.'
-                  : 'Musicians sign in with a contestant account to upload their portrait, stage name, category, instrument, and bio. Fans vote straight on each picture with zero login.'}
-              </p>
-            </div>
+      <main id="top" className="flex-1">
+        {/* Cinematic Full-Bleed Concert Stage Hero */}
+        <section className="relative overflow-hidden border-b border-white/[0.08]">
+          {!heroImgFailed && (
+            <img
+              src="/src/assets/images/hero_concert_stage_1796687213913.jpg"
+              alt="Grand evening concert auditorium and awards stage illuminated with warm golden spotlights"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroImgFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+            />
+          )}
 
-            <div className="mt-8 pt-6 border-t border-[#252D6B] flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-6">
-                <div>
-                  <span className="block text-xs text-[#94A3B8]">Total Votes Cast</span>
-                  <span className="font-mono text-2xl font-bold tabular-nums text-[#FBBF24]">
-                    {totalCastVotes.toLocaleString()}
-                  </span>
-                </div>
-                <div className="h-8 w-px bg-[#252D6B]" aria-hidden="true" />
-                <div>
-                  <span className="block text-xs text-[#94A3B8]">Contestants</span>
-                  <span className="font-mono text-2xl font-bold tabular-nums text-white">
-                    {displayNominees.length}
-                  </span>
+          {/* Measured Multi-Stop Contrast Scrim */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#070914] via-[#070914]/90 to-[#070914]/65"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#070914] via-transparent to-[#070914]/60"
+          />
+
+          <div className="relative max-w-[1280px] mx-auto px-6 pt-12 pb-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              {/* Left Editorial Broadcast Column */}
+              <div className="lg:col-span-7">
+                <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#E5B85C]">
+                  2026 Edition · Official Live Ballot
+                </p>
+
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-[#F8FAFC] mt-4 leading-[1.05] [text-wrap:balance] max-w-2xl">
+                  Worshipers Impact Concert and Award Night
+                </h1>
+
+                <p className="text-base text-[#CBD5E1] mt-5 leading-relaxed max-w-xl">
+                  {displayNominees.length > 0
+                    ? 'No voter account required. Tap Vote directly on any contestant’s 3:4 portrait to record your ballot and watch the live tally update across all active screens.'
+                    : 'Musicians sign in with a contestant account to upload their portrait, stage name, award category, instrument, and bio. Fans cast login-free votes directly on each portrait.'}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  {displayNominees.length > 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setIsQuickGuideOpen(true)}
+                        className="min-h-[44px] px-6 py-3 rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      >
+                        <Compass className="w-4 h-4" aria-hidden="true" />
+                        <span>Start Guided Vote</span>
+                      </button>
+                      <a
+                        href="#nominees"
+                        className="min-h-[44px] px-5 py-3 rounded-lg border border-white/20 bg-[#0D1226]/70 backdrop-blur-sm text-[#F8FAFC] hover:border-[#E5B85C] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        <span>Browse Contestants</span>
+                        <ArrowDownRight className="w-4 h-4 text-[#E5B85C]" aria-hidden="true" />
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleContestantAccountAction}
+                        className="min-h-[44px] px-6 py-3 rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      >
+                        <UserPlus className="w-4 h-4" aria-hidden="true" />
+                        <span>
+                          {user ? 'Open Contestant Profile' : 'Contestant Sign In & Join'}
+                        </span>
+                      </button>
+                      <a
+                        href="#categories"
+                        className="min-h-[44px] px-5 py-3 rounded-lg border border-white/20 bg-[#0D1226]/70 backdrop-blur-sm text-[#F8FAFC] hover:border-[#E5B85C] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        <span>Explore Categories</span>
+                        <ArrowDownRight className="w-4 h-4 text-[#E5B85C]" aria-hidden="true" />
+                      </a>
+                    </>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {displayNominees.length > 0 ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setIsQuickGuideOpen(true)}
-                      className="min-h-[42px] px-5 py-2.5 rounded-lg bg-[#2563EB] text-white hover:bg-[#3B82F6] shadow-lg shadow-[#2563EB]/30 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                    >
-                      <Compass className="w-4 h-4" aria-hidden="true" />
-                      <span>Start Guided Vote</span>
-                    </button>
-                    <a
-                      href="#nominees"
-                      className="min-h-[42px] px-4 py-2.5 rounded-lg border border-[#343F8C] text-[#F8FAFC] hover:border-[#FBBF24] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
-                    >
-                      <span>Browse All</span>
-                      <ArrowDownRight className="w-4 h-4 text-[#FBBF24]" aria-hidden="true" />
-                    </a>
-                  </>
+              {/* Right Focal Stage: Live #1 Candidate OR Official Trophy Showcase */}
+              <div className="lg:col-span-5">
+                {topOverallCandidate ? (
+                  <div className="bg-[#0D1226]/90 backdrop-blur-md border border-[#E5B85C]/35 rounded-xl p-5 shadow-2xl">
+                    <div className="flex items-center justify-between gap-3 mb-3.5 pb-3 border-b border-white/[0.08]">
+                      <span className="text-xs font-semibold text-[#E5B85C] tracking-wide uppercase">
+                        Top Candidate Overall
+                      </span>
+                      <span className="font-mono text-xs tabular-nums text-[#CBD5E1]">
+                        #01 · {topOverallCandidate.votes.toLocaleString()} votes
+                      </span>
+                    </div>
+                    <NomineePortrait
+                      nominee={topOverallCandidate}
+                      portraitSrc={resolvePortraitSrc(topOverallCandidate)}
+                      rank={1}
+                      hasVoted={votedNomineeIds.has(topOverallCandidate.id)}
+                      isVoting={votingNomineeId === topOverallCandidate.id}
+                      canVoteDirectly={true}
+                      onVote={handlePublicVote}
+                      onInspect={(n) => setSelectedNomineeId(n.id)}
+                    />
+                  </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleContestantAccountAction}
-                    className="min-h-[42px] px-5 py-2.5 rounded-lg bg-[#2563EB] text-white hover:bg-[#3B82F6] shadow-lg shadow-[#2563EB]/30 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                  >
-                    <UserPlus className="w-4 h-4" aria-hidden="true" />
-                    <span>
-                      {user ? 'Add Your Contestant Profile' : 'Contestant Sign In & Join'}
-                    </span>
-                  </button>
+                  <div className="bg-[#0D1226]/90 backdrop-blur-md border border-white/[0.1] rounded-xl overflow-hidden shadow-2xl">
+                    <div className="relative aspect-[4/3] w-full bg-[#090C1A] overflow-hidden">
+                      {!trophyImgFailed ? (
+                        <img
+                          src="/src/assets/images/stage_awards_trophy_1796687212952.jpg"
+                          alt="Sculpted brushed-gold Worshipers Impact award trophy beside a stage condenser microphone"
+                          referrerPolicy="no-referrer"
+                          onError={() => setTrophyImgFailed(true)}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-[#090C1A]">
+                          <Award className="w-12 h-12 text-[#E5B85C]" aria-hidden="true" />
+                        </div>
+                      )}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#0D1226] via-[#0D1226]/30 to-transparent"
+                      />
+                      <div className="absolute bottom-4 inset-x-5 flex items-end justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-medium text-[#E5B85C]">
+                            Registration Open · Live Tally Ready
+                          </p>
+                          <h2 className="font-display text-2xl font-semibold text-[#F8FAFC] mt-0.5">
+                            Stage Open for Contestants
+                          </h2>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 space-y-4">
+                      <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                        Sign in with your contestant account to publish your 3:4 studio portrait,
+                        instrument role, and artist bio before voting opens for your category.
+                      </p>
+                      <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#94A3B8]">
+                          Auto-cropped 3:4 portraits
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleContestantAccountAction}
+                          className="text-xs font-semibold text-[#E5B85C] hover:text-[#F3CE7A] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{user ? 'Manage Profile' : 'Enter Ballot'}</span>
+                          <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
-          </div>
 
-          {/* Right Hero Focal Stage: Tilted Geometric Spotlight Card */}
-          <div className="lg:col-span-5 flex flex-col">
-            {topOverallCandidate ? (
-              <div className="h-full flex flex-col justify-between bg-[#13194D]/90 border border-[#252D6B] rounded-2xl p-5 shadow-xl shadow-black/25">
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-semibold text-[#FBBF24]">
-                    Top Candidate Overall
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-[#CBD5E1]">
-                    #1 · {topOverallCandidate.votes.toLocaleString()} votes
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <NomineePortrait
-                    nominee={topOverallCandidate}
-                    portraitSrc={resolvePortraitSrc(topOverallCandidate)}
-                    rank={1}
-                    hasVoted={votedNomineeIds.has(topOverallCandidate.id)}
-                    isVoting={votingNomineeId === topOverallCandidate.id}
-                    canVoteDirectly={true}
-                    onVote={handlePublicVote}
-                    onInspect={(n) => setSelectedNomineeId(n.id)}
-                  />
-                </div>
+            {/* 4-Column Architectural Metrics Ribbon */}
+            <div className="mt-10 pt-8 border-t border-white/[0.08] grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div>
+                <span className="block text-xs text-[#94A3B8]">Total Votes Cast</span>
+                <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#E5B85C] mt-1 block">
+                  {totalCastVotes.toLocaleString()}
+                </span>
               </div>
-            ) : (
-              <div className="relative h-full flex flex-col justify-between bg-[#13194D]/90 border border-[#252D6B] rounded-2xl p-7 overflow-hidden shadow-xl shadow-black/25">
-                {/* Subtle tilted stage grid accent */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-8 -top-8 w-56 h-56 rounded-2xl border border-[#FBBF24]/15 rotate-12 pointer-events-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(251,191,36,0.14),transparent_60%)] pointer-events-none"
-                />
-
-                <div className="relative flex flex-col items-center text-center my-auto py-4">
-                  <div className="w-28 h-32 p-[3px] hex-frame bg-gradient-to-b from-[#FDE68A] via-[#F59E0B] to-[#B45309] shadow-lg">
-                    <div className="w-full h-full hex-frame bg-[#0D123B] flex items-center justify-center">
-                      <Mic2 className="w-9 h-9 text-[#FBBF24]" aria-hidden="true" />
-                    </div>
-                  </div>
-                  <h2 className="font-display text-2xl font-bold text-white mt-5">
-                    Stage Open for Contestants
-                  </h2>
-                  <p className="text-sm text-[#CBD5E1] mt-2 leading-relaxed max-w-xs">
-                    Sign in as a contestant to claim your golden hexagon spotlight and start
-                    collecting live votes.
-                  </p>
-                </div>
-
-                <div className="relative mt-4 pt-4 border-t border-[#252D6B] flex items-center justify-between gap-3 text-xs text-[#CBD5E1]">
-                  <span>Auto-cropped 3:4 portraits</span>
-                  <span className="font-mono font-semibold text-[#FBBF24]">Instant leaderboard</span>
-                </div>
+              <div>
+                <span className="block text-xs text-[#94A3B8]">Active Contestants</span>
+                <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#F8FAFC] mt-1 block">
+                  {displayNominees.length}
+                </span>
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* Full-Width 4-Role Category Question Strip */}
-        <section id="categories" aria-label="Choose a voting category" className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                Voting Categories
-              </h2>
-              <CurvedGoldUnderline />
-              <p className="text-xs text-[#CBD5E1] mt-2">
-                Which category would you like to vote in? Pick a role below to jump straight to its contestants with zero conflicts.
-              </p>
+              <div>
+                <span className="block text-xs text-[#94A3B8]">Voting Categories</span>
+                <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#F8FAFC] mt-1 block">
+                  04
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-[#94A3B8]">Broadcast Tally</span>
+                <span className="font-mono text-2xl sm:text-3xl font-semibold text-[#F8FAFC] mt-1 block">
+                  {isLiveConnected ? 'Real-Time' : 'Connecting'}
+                </span>
+              </div>
             </div>
-            {activeFilter !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setActiveFilter('all')}
-                className="text-xs font-semibold text-[#FBBF24] hover:text-[#FDE68A] cursor-pointer"
-              >
-                Show all categories
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {AWARD_ROLES.map((roleDef) => {
-              const roleCandidates = displayNominees.filter((n) => n.role === roleDef.id);
-              const roleLeader = [...roleCandidates].sort((a, b) => b.votes - a.votes)[0];
-              const isSelected = activeFilter === roleDef.id;
-              const votedId = votedByRole[roleDef.id];
-              const votedArtist = votedId
-                ? displayNominees.find((n) => n.id === votedId)
-                : null;
-
-              const Icon =
-                roleDef.id === 'drummer'
-                  ? Drum
-                  : roleDef.id === 'bass_guitarist'
-                    ? Guitar
-                    : roleDef.id === 'female_musician'
-                      ? Disc3
-                      : Mic2;
-
-              return (
-                <button
-                  key={roleDef.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveFilter((prev) => (prev === roleDef.id ? 'all' : roleDef.id));
-                    document
-                      .getElementById('nominees')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className={`group text-left p-5 rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-[#1B2466] border-[#FBBF24] shadow-lg shadow-[#FBBF24]/10'
-                      : 'bg-[#13194D] border-[#252D6B] hover:border-[#3B82F6] hover:-translate-y-0.5'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-[#94A3B8] truncate">
-                        {roleDef.discipline}
-                      </span>
-                      <div className="w-8 h-8 rounded-lg bg-[#0A0E2E] border border-[#252D6B] flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#FBBF24]" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-white mt-3 leading-snug">
-                      {roleDef.fullTitle}
-                    </h3>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#252D6B] flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[#CBD5E1] truncate">
-                      {votedArtist
-                        ? `Voted: ${votedArtist.name}`
-                        : roleLeader
-                          ? `Lead: ${roleLeader.name}`
-                          : 'Waiting for entries'}
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums text-[#FBBF24] shrink-0">
-                      {votedArtist
-                        ? 'Done'
-                        : `${roleCandidates.length} ${roleCandidates.length === 1 ? 'artist' : 'artists'}`}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
           </div>
         </section>
 
-        {authError && (
-          <div
-            role="alert"
-            className="bg-[#2D1535] border border-rose-500/40 rounded-xl px-4 py-3 text-xs text-rose-200 flex items-center justify-between gap-4"
-          >
-            <span>{authError}</span>
-            <button
-              type="button"
-              onClick={() => setAuthError(null)}
-              className="text-rose-300 hover:text-white font-semibold cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {/* Main Gallery + Real-Time Leaderboard Split */}
-        <section
-          id="nominees"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-        >
-          {/* Left Column: Filter Toolbar + Consistent Portrait Cards */}
-          <div className="lg:col-span-8 space-y-6">
+        <div className="max-w-[1280px] w-full mx-auto px-6 py-14 space-y-16">
+          {/* Voting Categories Section */}
+          <section id="categories" aria-label="Voting Categories" className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                  {activeFilter === 'all'
-                    ? 'All Contestants'
-                    : ROLE_MAP[activeFilter].fullTitle}
+                <p className="text-xs font-medium tracking-[0.1em] uppercase text-[#E5B85C]">
+                  Conflict-Free Ballot
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC] mt-1.5">
+                  Voting Categories
                 </h2>
-                <CurvedGoldUnderline />
-                <p className="text-xs text-[#CBD5E1] mt-2">
-                  Click Vote directly on any portrait · No voter login required
+                <div className="w-14 h-px bg-[#E5B85C] mt-3" aria-hidden="true" />
+                <p className="text-sm text-[#CBD5E1] mt-3 max-w-2xl">
+                  Which category would you like to vote in? Select a discipline below to filter straight to its contestants with zero cross-category conflict.
                 </p>
               </div>
+              {activeFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('all')}
+                  className="text-xs font-semibold text-[#E5B85C] hover:text-[#F3CE7A] cursor-pointer"
+                >
+                  Show all categories
+                </button>
+              )}
             </div>
 
-            {/* Interactive Segmented Role Filter */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {AWARD_ROLES.map((roleDef, idx) => {
+                const roleCandidates = displayNominees.filter((n) => n.role === roleDef.id);
+                const roleLeader = [...roleCandidates].sort((a, b) => b.votes - a.votes)[0];
+                const isSelected = activeFilter === roleDef.id;
+                const votedId = votedByRole[roleDef.id];
+                const votedArtist = votedId
+                  ? displayNominees.find((n) => n.id === votedId)
+                  : null;
+
+                const Icon =
+                  roleDef.id === 'drummer'
+                    ? Drum
+                    : roleDef.id === 'bass_guitarist'
+                      ? Guitar
+                      : roleDef.id === 'female_musician'
+                        ? Disc3
+                        : Mic2;
+
+                return (
+                  <button
+                    key={roleDef.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveFilter((prev) => (prev === roleDef.id ? 'all' : roleDef.id));
+                      document
+                        .getElementById('nominees')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className={`group text-left p-5 rounded-xl border transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-5 ${
+                      isSelected
+                        ? 'bg-[#121936] border-[#E5B85C]'
+                        : 'bg-[#0D1226] border-white/[0.08] hover:border-[#E5B85C]/50'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs tabular-nums text-[#94A3B8]">
+                          {String(idx + 1).padStart(2, '0')} · {roleDef.discipline}
+                        </span>
+                        <Icon className="w-4 h-4 text-[#E5B85C] shrink-0" aria-hidden="true" />
+                      </div>
+                      <h3 className="font-display text-xl font-semibold text-[#F8FAFC] mt-3 leading-snug">
+                        {roleDef.fullTitle}
+                      </h3>
+                    </div>
+
+                    <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[#CBD5E1] truncate">
+                        {votedArtist
+                          ? `Voted: ${votedArtist.name}`
+                          : roleLeader
+                            ? `Lead: ${roleLeader.name}`
+                            : 'Waiting for entries'}
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums text-[#E5B85C] shrink-0">
+                        {votedArtist
+                          ? 'Done'
+                          : `${roleCandidates.length} ${roleCandidates.length === 1 ? 'artist' : 'artists'}`}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {authError && (
             <div
-              role="tablist"
-              aria-label="Filter contestants by role"
-              className="flex items-center gap-1.5 p-1.5 bg-[#13194D] border border-[#252D6B] rounded-xl overflow-x-auto"
+              role="alert"
+              className="bg-[#231020] border border-rose-500/40 rounded-xl px-4 py-3 text-xs text-rose-200 flex items-center justify-between gap-4"
             >
+              <span>{authError}</span>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeFilter === 'all'}
-                onClick={() => setActiveFilter('all')}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeFilter === 'all'
-                    ? 'bg-[#2563EB] text-white'
-                    : 'text-[#CBD5E1] hover:text-white'
-                }`}
+                onClick={() => setAuthError(null)}
+                className="text-rose-300 hover:text-white font-semibold cursor-pointer"
               >
-                All Roles
+                Dismiss
               </button>
-              {AWARD_ROLES.map((roleDef) => (
+            </div>
+          )}
+
+          {/* Main Contestant Gallery + Sticky Real-Time Leaderboard */}
+          <section
+            id="nominees"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+          >
+            {/* Left Column: Filter Bar + 3:4 Portrait Grid */}
+            <div className="lg:col-span-8 space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC]">
+                    {activeFilter === 'all'
+                      ? 'All Contestants'
+                      : ROLE_MAP[activeFilter].fullTitle}
+                  </h2>
+                  <p className="text-xs text-[#94A3B8] mt-1.5">
+                    Click Vote directly on any 3:4 portrait · No voter login required
+                  </p>
+                </div>
+              </div>
+
+              {/* Segmented Role Filter */}
+              <div
+                role="tablist"
+                aria-label="Filter contestants by role"
+                className="flex items-center gap-1 p-1 bg-[#0D1226] border border-white/[0.08] rounded-lg overflow-x-auto"
+              >
                 <button
-                  key={roleDef.id}
                   type="button"
                   role="tab"
-                  aria-selected={activeFilter === roleDef.id}
-                  onClick={() => setActiveFilter(roleDef.id)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeFilter === roleDef.id
-                      ? 'bg-[#2563EB] text-white'
-                      : 'text-[#CBD5E1] hover:text-white'
+                  aria-selected={activeFilter === 'all'}
+                  onClick={() => setActiveFilter('all')}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activeFilter === 'all'
+                      ? 'bg-[#E5B85C] text-[#070914]'
+                      : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
                   }`}
                 >
-                  {roleDef.shortLabel}
+                  All Roles
                 </button>
-              ))}
-            </div>
-
-            {/* Consistent Golden Hexagon Portrait Grid or Empty Waiting State */}
-            {!nomineesLoaded ? (
-              <div className="bg-[#13194D] border border-[#252D6B] rounded-2xl p-10 text-center">
-                <p className="text-sm text-[#CBD5E1]">Loading live contestants…</p>
-              </div>
-            ) : filteredNominees.length === 0 ? (
-              <div className="bg-[#13194D] border border-[#252D6B] rounded-2xl p-10 text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#0A0E2E] border border-[#252D6B] flex items-center justify-center mx-auto">
-                  <UserPlus className="w-7 h-7 text-[#FBBF24]" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-white">
-                  {activeFilter === 'all'
-                    ? 'No contestants registered yet'
-                    : `No contestants in ${ROLE_MAP[activeFilter].fullTitle} yet`}
-                </h3>
-                <p className="text-sm text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
-                  Musicians can sign in via Contestant Login to upload their portrait photo,
-                  stage name, award role, instrument, and artist bio.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleContestantAccountAction}
-                  className="min-h-[42px] px-5 py-2.5 rounded-lg bg-[#2563EB] text-white hover:bg-[#3B82F6] shadow-lg shadow-[#2563EB]/25 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>
-                    {user ? 'Open Contestant Form' : 'Contestant Sign In & Register'}
-                  </span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredNominees.map((nominee) => (
-                  <NomineePortrait
-                    key={nominee.id}
-                    nominee={nominee}
-                    portraitSrc={resolvePortraitSrc(nominee)}
-                    rank={overallRankMap.get(nominee.id)}
-                    hasVoted={votedNomineeIds.has(nominee.id)}
-                    isVoting={votingNomineeId === nominee.id}
-                    canVoteDirectly={true}
-                    onVote={handlePublicVote}
-                    onInspect={(n) => setSelectedNomineeId(n.id)}
-                  />
+                {AWARD_ROLES.map((roleDef) => (
+                  <button
+                    key={roleDef.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeFilter === roleDef.id}
+                    onClick={() => setActiveFilter(roleDef.id)}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      activeFilter === roleDef.id
+                        ? 'bg-[#E5B85C] text-[#070914]'
+                        : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
+                    }`}
+                  >
+                    {roleDef.shortLabel}
+                  </button>
                 ))}
               </div>
-            )}
-          </div>
 
-          {/* Right Column: Sticky Real-Time Leaderboard */}
-          <div className="lg:col-span-4">
-            <LiveLeaderboard
-              nominees={displayNominees}
-              activeFilter={activeFilter}
-              isLiveConnected={isLiveConnected}
-              votedNomineeIds={votedNomineeIds}
-              onSelectNominee={(n) => setSelectedNomineeId(n.id)}
-            />
-          </div>
-        </section>
+              {/* Consistent 3:4 Portrait Grid or Clean Waiting Stage */}
+              {!nomineesLoaded ? (
+                <div className="bg-[#0D1226] border border-white/[0.08] rounded-xl p-12 text-center">
+                  <p className="text-sm text-[#CBD5E1]">Loading live contestants…</p>
+                </div>
+              ) : filteredNominees.length === 0 ? (
+                <div className="bg-[#0D1226] border border-white/[0.08] rounded-xl p-10 sm:p-12 text-center space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-[#070914] border border-[#E5B85C]/35 flex items-center justify-center mx-auto">
+                    <UserPlus className="w-6 h-6 text-[#E5B85C]" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-2xl font-semibold text-[#F8FAFC]">
+                    {activeFilter === 'all'
+                      ? 'No contestants registered yet'
+                      : `No contestants in ${ROLE_MAP[activeFilter].fullTitle} yet`}
+                  </h3>
+                  <p className="text-sm text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
+                    Musicians can sign in via Contestant Login to upload their portrait photo,
+                    stage name, award role, instrument, and artist bio.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleContestantAccountAction}
+                    className="min-h-[42px] px-5 py-2.5 rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {user ? 'Open Contestant Form' : 'Contestant Sign In & Register'}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredNominees.map((nominee) => (
+                    <NomineePortrait
+                      key={nominee.id}
+                      nominee={nominee}
+                      portraitSrc={resolvePortraitSrc(nominee)}
+                      rank={overallRankMap.get(nominee.id)}
+                      hasVoted={votedNomineeIds.has(nominee.id)}
+                      isVoting={votingNomineeId === nominee.id}
+                      canVoteDirectly={true}
+                      onVote={handlePublicVote}
+                      onInspect={(n) => setSelectedNomineeId(n.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
-        {/* How It Works Section */}
-        <section
-          id="rules"
-          className="border-t border-[#252D6B] pt-10 grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
-          <div>
-            <h2 className="font-display text-2xl font-bold text-white">
-              How Voting Works
-            </h2>
-            <p className="text-sm text-[#CBD5E1] mt-2 leading-relaxed">
-              Public voting is open to everyone without signing in. Only contestants create
-              accounts to upload their picture, bio, role, and instrument.
-            </p>
-          </div>
-          <div className="bg-[#13194D]/70 border border-[#252D6B] rounded-xl p-5 space-y-1.5">
-            <h3 className="text-sm font-bold text-[#FBBF24]">
-              01. Instant Public Voting
-            </h3>
-            <p className="text-xs text-[#CBD5E1] leading-relaxed">
-              Click the Vote button directly on any contestant’s picture. Their score
-              increments immediately and updates across all active sessions.
-            </p>
-          </div>
-          <div className="bg-[#13194D]/70 border border-[#252D6B] rounded-xl p-5 space-y-1.5">
-            <h3 className="text-sm font-bold text-[#FBBF24]">
-              02. Contestant Accounts
-            </h3>
-            <p className="text-xs text-[#CBD5E1] leading-relaxed">
-              Musicians competing in Male Musician, Female Musician, Drummer, or Bass
-              Guitarist sign in via Contestant Login to publish and edit their profile.
-            </p>
-          </div>
-        </section>
+            {/* Right Column: Sticky Real-Time Leaderboard */}
+            <div className="lg:col-span-4">
+              <LiveLeaderboard
+                nominees={displayNominees}
+                activeFilter={activeFilter}
+                isLiveConnected={isLiveConnected}
+                votedNomineeIds={votedNomineeIds}
+                onSelectNominee={(n) => setSelectedNomineeId(n.id)}
+              />
+            </div>
+          </section>
+
+          {/* Award Protocol Section */}
+          <section
+            id="rules"
+            className="border-t border-white/[0.08] pt-12 grid grid-cols-1 md:grid-cols-3 gap-6"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#E5B85C]">
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                <span>Award Protocol</span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F8FAFC]">
+                How Voting Works
+              </h2>
+              <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                Public voting is open to every audience member without signing in. Only competing
+                musicians create accounts to submit their profile.
+              </p>
+            </div>
+
+            <div className="bg-[#0D1226] border border-white/[0.08] rounded-xl p-6 space-y-2">
+              <span className="font-mono text-xs text-[#E5B85C]">01 · Zero-Login Ballots</span>
+              <h3 className="font-display text-lg font-semibold text-[#F8FAFC]">
+                Instant Portrait Voting
+              </h3>
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                Click the Vote button directly on any contestant’s 3:4 portrait. Their vote count
+                increments immediately and syncs across all active sessions, limited to one ballot
+                per award category.
+              </p>
+            </div>
+
+            <div className="bg-[#0D1226] border border-white/[0.08] rounded-xl p-6 space-y-2">
+              <span className="font-mono text-xs text-[#E5B85C]">02 · Artist Verification</span>
+              <h3 className="font-display text-lg font-semibold text-[#F8FAFC]">
+                Contestant Accounts
+              </h3>
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                Musicians competing in Male Musician, Female Musician, Drummer, or Bass Guitarist
+                sign in via Contestant Login to upload their portrait, instrument details, and bio.
+              </p>
+            </div>
+          </section>
+        </div>
       </main>
 
-      <footer className="border-t border-[#252D6B] py-6">
+      <footer className="border-t border-white/[0.08] py-7 bg-[#070914]">
         <div className="max-w-[1280px] mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#94A3B8]">
-          <span>Worshipers Impact Concert & Award Night · Live Voting</span>
+          <span>Worshipers Impact Concert and Award Night · Official Live Voting</span>
           <span>
             {user
               ? `Contestant signed in: ${user.email}`
-              : 'Open voting · No login required for voters'}
+              : 'Open public ballot · No login required for voters'}
           </span>
         </div>
       </footer>
@@ -779,7 +838,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-40 max-w-sm bg-[#1B2466] border border-[#FBBF24]/50 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold"
+          className="fixed bottom-6 right-6 z-40 max-w-sm bg-[#0D1226] border border-[#E5B85C]/55 text-[#F8FAFC] px-4 py-3 rounded-xl shadow-2xl text-xs font-medium"
         >
           {statusToast}
         </div>

@@ -34,9 +34,9 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen bg-[#0A0E2E] text-[#F8FAFC] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#13194D] border border-[#252D6B] rounded-2xl p-6 space-y-4">
-            <h1 className="font-display text-2xl font-bold text-[#F8FAFC]">
+        <div className="min-h-screen bg-[#070914] text-[#F8FAFC] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#0D1226] border border-white/10 rounded-xl p-6 space-y-4">
+            <h1 className="font-display text-2xl font-semibold text-[#F8FAFC]">
               Something interrupted the live stage
             </h1>
             <p className="text-sm text-[#CBD5E1] leading-relaxed break-words">
@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] transition-colors cursor-pointer"
             >
               Reload Application
             </button>

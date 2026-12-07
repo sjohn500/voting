@@ -52,41 +52,41 @@ export function QuickVoteGuideModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#05071A]/85 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#070914]/85 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="guided-vote-title"
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[#13194D] border border-[#252D6B] rounded-2xl p-6 space-y-6 shadow-2xl"
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[#0D1226] border border-white/[0.1] rounded-xl p-6 space-y-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#252D6B] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div>
             {selectedRole ? (
               <button
                 type="button"
                 onClick={() => setSelectedRole(null)}
-                className="text-xs font-semibold text-[#FBBF24] hover:text-[#FDE68A] inline-flex items-center gap-1 mb-2 cursor-pointer"
+                className="text-xs font-semibold text-[#E5B85C] hover:text-[#F3CE7A] inline-flex items-center gap-1 mb-2 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>All Categories</span>
               </button>
             ) : (
-              <p className="text-xs font-semibold text-[#FBBF24] mb-1">
+              <p className="text-xs font-medium text-[#E5B85C] mb-1">
                 Guided Ballot · {votedCount} of {AWARD_ROLES.length} categories voted
               </p>
             )}
             <h2
               id="guided-vote-title"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F8FAFC]"
             >
               {selectedRole
                 ? ROLE_MAP[selectedRole].fullTitle
                 : 'Which category would you like to vote in?'}
             </h2>
-            <p className="text-xs text-[#CBD5E1] mt-1">
+            <p className="text-xs text-[#94A3B8] mt-1">
               {selectedRole
                 ? 'One vote in this category keeps results conflict-free. Click Vote on your chosen portrait.'
                 : 'Pick a musician role below to jump straight to its contestants with zero category conflicts.'}
@@ -96,7 +96,7 @@ export function QuickVoteGuideModal({
             type="button"
             onClick={onClose}
             aria-label="Close guided vote"
-            className="p-1.5 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-[#1E266B] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -119,15 +119,15 @@ export function QuickVoteGuideModal({
                     setSelectedRole(roleDef.id);
                     onSelectCategoryFilter(roleDef.id);
                   }}
-                  className="text-left p-5 rounded-xl bg-[#0A0E2E] border border-[#252D6B] hover:border-[#FBBF24] transition-colors cursor-pointer flex flex-col justify-between gap-4"
+                  className="text-left p-5 rounded-xl bg-[#070914] border border-white/[0.08] hover:border-[#E5B85C]/60 transition-colors cursor-pointer flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
                       <span className="font-mono tabular-nums">
-                        0{index + 1} · {roleDef.discipline}
+                        {String(index + 1).padStart(2, '0')} · {roleDef.discipline}
                       </span>
                       {votedArtist ? (
-                        <span className="text-[#FBBF24] font-semibold inline-flex items-center gap-1">
+                        <span className="text-[#E5B85C] font-semibold inline-flex items-center gap-1">
                           <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Voted</span>
                         </span>
@@ -135,12 +135,12 @@ export function QuickVoteGuideModal({
                         <span>Open</span>
                       )}
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#F8FAFC] mt-2">
+                    <h3 className="font-display text-xl font-semibold text-[#F8FAFC] mt-2">
                       {roleDef.fullTitle}
                     </h3>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#252D6B] text-xs">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.08] text-xs">
                     <span className="text-[#CBD5E1] truncate">
                       {votedArtist
                         ? `Your vote: ${votedArtist.name}`
@@ -148,7 +148,7 @@ export function QuickVoteGuideModal({
                           ? `${count} ${count === 1 ? 'contestant' : 'contestants'} ready`
                           : 'Waiting for contestants'}
                     </span>
-                    <ArrowRight className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 text-[#E5B85C] shrink-0" aria-hidden="true" />
                   </div>
                 </button>
               );
@@ -157,11 +157,11 @@ export function QuickVoteGuideModal({
         ) : (
           <div className="space-y-5">
             {roleCandidates.length === 0 ? (
-              <div className="bg-[#0A0E2E] border border-[#252D6B] rounded-xl p-8 text-center space-y-2">
-                <p className="font-display text-lg font-bold text-[#F8FAFC]">
+              <div className="bg-[#070914] border border-white/[0.08] rounded-xl p-8 text-center space-y-2">
+                <p className="font-display text-lg font-semibold text-[#F8FAFC]">
                   No contestants in this category yet
                 </p>
-                <p className="text-xs text-[#CBD5E1]">
+                <p className="text-xs text-[#94A3B8]">
                   Musicians can sign in via Contestant Login to join {ROLE_MAP[selectedRole].fullTitle}.
                 </p>
               </div>
@@ -183,13 +183,13 @@ export function QuickVoteGuideModal({
               </div>
             )}
 
-            <div className="pt-4 border-t border-[#252D6B] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <a
                 href="#leaderboard"
                 onClick={onClose}
-                className="text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5"
+                className="text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] inline-flex items-center gap-1.5"
               >
-                <Trophy className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                <Trophy className="w-3.5 h-3.5 text-[#E5B85C]" aria-hidden="true" />
                 <span>View Live Leaderboard</span>
               </a>
 
@@ -200,7 +200,7 @@ export function QuickVoteGuideModal({
                     setSelectedRole(nextOpenRole.id);
                     onSelectCategoryFilter(nextOpenRole.id);
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] text-white hover:bg-[#3B82F6] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Next: {nextOpenRole.shortLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -209,7 +209,7 @@ export function QuickVoteGuideModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[40px] px-4 py-2 rounded-lg bg-[#FBBF24] text-[#0A0E2E] hover:bg-[#FCD34D] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-lg bg-[#E5B85C] text-[#070914] hover:bg-[#F3CE7A] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Done Voting
                 </button>
